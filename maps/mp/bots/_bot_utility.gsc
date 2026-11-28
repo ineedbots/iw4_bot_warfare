@@ -216,6 +216,13 @@ doHostCheck()
 	}
 	
 	result = false;
+	isHostPlayer = self ishost();
+	
+	if ( issplitscreen() )
+	{
+		// In a local split-screen lobby, player one (client 0) owns the menu.
+		isHostPlayer = self getentitynumber() == 0;
+	}
 	
 	if ( getdvar( "bots_main_firstIsHost" ) != "0" )
 	{
@@ -247,7 +254,7 @@ doHostCheck()
 		}
 	}
 	
-	if ( !self ishost() && !result )
+	if ( !isHostPlayer && !result )
 	{
 		return;
 	}
