@@ -428,11 +428,30 @@ chooseRandomPerk( perkkind, primary, primaryAtts )
 	rank = self maps\mp\gametypes\_rank::getrankforxp( self getplayerdata( "experience" ) );
 	allowOp = ( getdvarint( "bots_loadout_allow_op" ) >= 1 );
 	reasonable = getdvarint( "bots_loadout_reasonable" );
-	
+	tries = 0; // LOOP_FIX
+
 	while ( true )
 	{
+		// LOOP_FIX: if nothing fits the filters (e.g. low-rank bot), relax them instead of looping forever
+		tries++;
+
+		if ( tries > 100 )
+		{
+			reasonable = false;
+		}
+
+		if ( tries > 200 )
+		{
+			allowOp = true;
+		}
+
+		if ( tries > 300 )
+		{
+			return "specialty_null";
+		}
+
 		perk = random( perks );
-		
+
 		if ( !allowOp )
 		{
 			if ( perkkind == "perk4" )
@@ -628,10 +647,24 @@ chooseRandomPrimary()
 	primaries = getPrimaries();
 	allowOp = ( getdvarint( "bots_loadout_allow_op" ) >= 1 );
 	reasonable = getdvarint( "bots_loadout_reasonable" );
-	
+	tries = 0; // LOOP_FIX
+
 	while ( true )
 	{
+		tries++;
+
+		if ( tries > 100 )
+		{
+			reasonable = false;
+			allowOp = true;
+		}
+
 		primary = random( primaries );
+
+		if ( tries > 300 )
+		{
+			return primary;
+		}
 		
 		if ( !allowOp )
 		{
@@ -701,10 +734,24 @@ chooseRandomSecondary( perk1 )
 	secondaries = getSecondaries();
 	allowOp = ( getdvarint( "bots_loadout_allow_op" ) >= 1 );
 	reasonable = getdvarint( "bots_loadout_reasonable" );
-	
+	tries = 0; // LOOP_FIX
+
 	while ( true )
 	{
+		tries++;
+
+		if ( tries > 100 )
+		{
+			reasonable = false;
+			allowOp = true;
+		}
+
 		secondary = random( secondaries );
+
+		if ( tries > 300 && secondary != "onemanarmy" )
+		{
+			return secondary;
+		}
 		
 		if ( !allowOp )
 		{
@@ -760,11 +807,30 @@ chooseRandomAttachmentComboForGun( gun )
 		return retAtts;
 	}
 	
+	tries = 0; // LOOP_FIX
+
 	while ( true )
 	{
+		tries++;
+
+		if ( tries > 100 )
+		{
+			reasonable = false;
+			allowOp = true;
+		}
+
+		if ( tries > 300 )
+		{
+			retAtts = [];
+			retAtts[ 0 ] = "none";
+			retAtts[ 1 ] = "none";
+
+			return retAtts;
+		}
+
 		att1 = random( atts );
 		att2 = random( atts );
-		
+
 		if ( !isValidAttachmentCombo( att1, att2 ) )
 		{
 			continue;
@@ -989,9 +1055,23 @@ setKillstreaks()
 	op = getdvarint( "bots_loadout_allow_op" );
 	
 	i = 0;
-	
+	tries = 0; // LOOP_FIX
+
 	while ( i < chooseableStreaks )
 	{
+		tries++;
+
+		if ( tries > 200 )
+		{
+			reasonable = false;
+			op = false;
+		}
+
+		if ( tries > 1000 )
+		{
+			break;
+		}
+
 		slot = randomint( 3 );
 		
 		if ( killstreaks[ slot ] != "" )
@@ -6594,11 +6674,12 @@ bot_sd_defenders_loop( data )
 	{
 		timeleft = maps\mp\gametypes\_gamelogic::gettimeremaining() / 1000;
 		
-		if ( timeleft >= 90 )
+		// SND_OBJ: ~70% of defenders guard the sites from round start, the rest roam until the last 90 sec
+		if ( timeleft >= 90 && data.rand < 30 )
 		{
 			return;
 		}
-		
+
 		// check for a bomb carrier, and camp the bomb
 		if ( !level.multibomb && isdefined( level.sdbomb ) )
 		{
@@ -6746,8 +6827,9 @@ bot_sd_defenders_loop( data )
 	
 	// lets defuse
 	self BotNotifyBotEvent( "sd", "go", "defuse" );
-	
+
 	self.bot_lock_goal = true;
+	self SetPriorityObjective(); // SND_OBJ: keep walking to the bomb even when an enemy is spotted (still shoots on the way)
 	self SetScriptGoal( origin, 1 );
 	self thread bot_inc_bots( defuse );
 	self thread bot_go_defuse( defuse );
@@ -6759,8 +6841,10 @@ bot_sd_defenders_loop( data )
 		self ClearScriptGoal();
 	}
 	
-	if ( event != "goal" || !level.bombplanted || defuse isInUse() || !self istouching( defuse.trigger ) || self inLastStand() || self hasThreat() )
+	// SND_OBJ: removed "self hasThreat()" so the bot defuses even when it sees an enemy
+	if ( event != "goal" || !level.bombplanted || defuse isInUse() || !self istouching( defuse.trigger ) || self inLastStand() )
 	{
+		self ClearPriorityObjective(); // SND_OBJ
 		self.bot_lock_goal = false;
 		return;
 	}
@@ -6776,8 +6860,9 @@ bot_sd_defenders_loop( data )
 	wait waitTime;
 	
 	self ClearScriptGoal();
+	self ClearPriorityObjective(); // SND_OBJ
 	self.bot_lock_goal = false;
-	
+
 	self BotNotifyBotEvent( "sd", "stop", "defuse" );
 }
 
@@ -6805,18 +6890,18 @@ bot_sd_defenders()
 	
 	for ( ;; )
 	{
-		wait( randomintrange( 3, 5 ) );
-		
+		wait( randomintrange( 1, 3 ) ); // SND_OBJ: was 3-5 sec
+
 		if ( self isusingremote() || self.bot_lock_goal )
 		{
 			continue;
 		}
-		
+
 		if ( self isPlanting() || self isDefusing() )
 		{
 			continue;
 		}
-		
+
 		self bot_sd_defenders_loop( data );
 	}
 }
@@ -6832,7 +6917,7 @@ bot_sd_attackers_loop( data )
 	}
 	else
 	{
-		wait( randomintrange( 3, 5 ) );
+		wait( randomintrange( 1, 3 ) ); // SND_OBJ: was 3-5 sec
 	}
 	
 	if ( self isusingremote() || self.bot_lock_goal )
@@ -6971,15 +7056,17 @@ bot_sd_attackers_loop( data )
 		self BotNotifyBotEvent( "sd", "start", "bomb" );
 		
 		self.bot_lock_goal = true;
+		self SetPriorityObjective(); // SND_OBJ: go pick up the dropped bomb even when enemies are around
 		self SetScriptGoal( origin, 64 );
 		self thread bot_inc_bots( bomb );
 		self thread bot_get_obj( bomb );
-		
+
 		if ( self waittill_any_return( "goal", "bad_path", "new_goal" ) != "new_goal" )
 		{
 			self ClearScriptGoal();
 		}
-		
+
+		self ClearPriorityObjective(); // SND_OBJ
 		self.bot_lock_goal = false;
 		
 		self BotNotifyBotEvent( "sd", "stop", "bomb" );
@@ -6987,7 +7074,8 @@ bot_sd_attackers_loop( data )
 	}
 	
 	// check if to plant
-	if ( timepassed < 120 && timeleft >= 90 && randomint( 100 ) < 98 )
+	// SND_OBJ: carrier goes to plant after ~15 sec instead of waiting 2 minutes
+	if ( timepassed < 15 && timeleft >= 90 )
 	{
 		return;
 	}
@@ -7028,6 +7116,7 @@ bot_sd_attackers_loop( data )
 	self BotNotifyBotEvent( "sd", "go", "plant", plant );
 	
 	self.bot_lock_goal = true;
+	self SetPriorityObjective(); // SND_OBJ: keep walking to the site even when an enemy is spotted (still shoots on the way)
 	self SetScriptGoal( origin, 1 );
 	self thread bot_go_plant( plant );
 	
@@ -7038,8 +7127,10 @@ bot_sd_attackers_loop( data )
 		self ClearScriptGoal();
 	}
 	
-	if ( event != "goal" || level.bombplanted || plant.visibleteam == "none" || !self istouching( plant.trigger ) || self inLastStand() || self hasThreat() || plant isInUse() )
+	// SND_OBJ: removed "self hasThreat()" so the bot plants even when it sees an enemy
+	if ( event != "goal" || level.bombplanted || plant.visibleteam == "none" || !self istouching( plant.trigger ) || self inLastStand() || plant isInUse() )
 	{
+		self ClearPriorityObjective(); // SND_OBJ
 		self.bot_lock_goal = false;
 		return;
 	}
@@ -7055,8 +7146,9 @@ bot_sd_attackers_loop( data )
 	wait waitTime;
 	
 	self ClearScriptGoal();
+	self ClearPriorityObjective(); // SND_OBJ
 	self.bot_lock_goal = false;
-	
+
 	self BotNotifyBotEvent( "sd", "stop", "plant", plant );
 }
 
