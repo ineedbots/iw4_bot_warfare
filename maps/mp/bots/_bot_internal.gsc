@@ -2731,43 +2731,44 @@ movetowards( goal )
 	{
 		self botSetMoveTo( goal );
 		
-		if ( time > 3000 )
+		// STUCK_FIX: all stuck timings roughly halved (was: check every 3 s, jump every 1 s, crouch at 2 s)
+		if ( time > 1500 )
 		{
 			time = 0;
-			
+
 			if ( distancesquared( self.origin, lastOri ) < 32 * 32 )
 			{
 				self thread knife();
-				wait 0.5;
-				
+				wait 0.25;
+
 				stucks++;
-				
+
 				randomDir = self getRandomLargestStafe( stucks );
-				
+
 				self BotNotifyBotEvent( "stuck" );
-				
+
 				self botSetMoveTo( randomDir );
-				wait stucks;
+				wait( 0.25 + 0.5 * stucks );
 				self stand();
-				
+
 				self.bot.last_next_wp = -1;
 				self.bot.last_second_next_wp = -1;
 			}
-			
+
 			lastOri = self.origin;
 		}
-		else if ( timeslow > 0 && ( timeslow % 1000 ) == 0 )
+		else if ( timeslow > 0 && ( timeslow % 500 ) == 0 )
 		{
 			self thread doMantle();
 		}
-		else if ( time == 2000 )
+		else if ( time == 1250 )
 		{
 			if ( distancesquared( self.origin, lastOri ) < 32 * 32 )
 			{
 				self crouch();
 			}
 		}
-		else if ( time == 1750 )
+		else if ( time == 850 )
 		{
 			if ( distancesquared( self.origin, lastOri ) < 32 * 32 )
 			{
