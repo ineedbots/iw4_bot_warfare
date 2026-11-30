@@ -1,3 +1,24 @@
+### Fixes
+- **Crash/hang with `bots_loadout_reasonable 1`**: the `while(true)` loops in
+  chooseRandomPerk / Primary / Secondary / AttachmentCombo and setKillstreaks
+  could loop forever when no unlocked item passed the filters (e.g. low-rank
+  bots and equipment). Added a try counter that relaxes the filters and finally
+  falls back to a safe value. (marked `LOOP_FIX`)
+
+### Search and Destroy behaviour (marked `SND_OBJ`)
+- Bomb carrier goes to plant after ~15s instead of waiting ~2 minutes.
+- ~70% of defenders guard the sites from round start (was: only last 90s).
+- Planting/defusing no longer aborts on `hasThreat()`.
+- Use the existing `SetPriorityObjective()` while going to plant, defuse or
+  pick up the bomb, so bots don't drop the objective to chase enemies
+  (they still shoot on the way).
+- SnD think loops run every 1-2s instead of 3-5s.
+
+### Movement (marked `STUCK_FIX`)
+- Stuck detection timings in `movetowards()` roughly halved
+  (check every 1.5s instead of 3s, mantle every 0.5s), so bots give up
+  and repath after ~5s instead of ~10s.
+
 ![GitHub Logo](/bw-assets/bw-logo.png)
 
 # IW4 Bot Warfare
