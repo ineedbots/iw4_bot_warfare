@@ -161,15 +161,17 @@ start_killed_watch()
 	{
 		self waittill( "killed_enemy" );
 		
-		if ( self.bots_lastks < self.pers[ "cur_kill_streak" ] )
+		cur_kill_streak = self.pers[ "cur_kill_streak" ];
+		
+		if ( self.bots_lastks < cur_kill_streak )
 		{
-			for ( i = self.bots_lastks + 1; i <= self.pers[ "cur_kill_streak" ]; i++ )
+			for ( i = self.bots_lastks + 1; i <= cur_kill_streak; i++ )
 			{
 				self thread bot_chat_streak( i );
 			}
 		}
 		
-		self.bots_lastks = self.pers[ "cur_kill_streak" ];
+		self.bots_lastks = cur_kill_streak;
 		
 		self thread bot_chat_killed_watch( self.lastkilledplayer );
 	}
@@ -607,16 +609,16 @@ endgame_chat()
 	{
 		player = level.players[ i ];
 		
-		if ( player.pers[ "score" ] > b )
+		if ( player.score > b )
 		{
 			winner = player;
-			b = player.pers[ "score" ];
+			b = player.score;
 		}
 		
-		if ( player.pers[ "score" ] < w )
+		if ( player.score < w )
 		{
 			loser = player;
-			w = player.pers[ "score" ];
+			w = player.score;
 		}
 	}
 	
@@ -624,7 +626,7 @@ endgame_chat()
 	{
 		winningteam = maps\mp\gametypes\_gamescore::getwinningteam();
 		
-		if ( self.pers[ "team" ] == winningteam )
+		if ( self.team == winningteam )
 		{
 			switch ( randomint( 21 ) )
 			{
@@ -657,7 +659,7 @@ endgame_chat()
 					break;
 					
 				case 7:
-					self BotDoChat( 20, "^" + ( randomint( 6 ) + 1 ) + "My team " + self.pers[ "team" ] + " always wins!!" );
+					self BotDoChat( 20, "^" + ( randomint( 6 ) + 1 ) + "My team " + self.team + " always wins!!" );
 					break;
 					
 				case 8:
@@ -768,7 +770,7 @@ endgame_chat()
 						break;
 						
 					case 5:
-						self BotDoChat( 20, "^" + ( randomint( 6 ) + 1 ) + "My team " + self.pers[ "team" ] + " always loses!!" );
+						self BotDoChat( 20, "^" + ( randomint( 6 ) + 1 ) + "My team " + self.team + " always loses!!" );
 						break;
 						
 					case 2:
