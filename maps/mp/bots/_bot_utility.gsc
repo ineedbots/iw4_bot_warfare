@@ -88,6 +88,19 @@ BotBuiltinFileExists( file )
 }
 
 /*
+	Returns undefined when the adapter has no visibility cache.
+*/
+BotBuiltinBotIsClientVisible( tar )
+{
+	if ( isdefined( level.bot_builtins ) && isdefined( level.bot_builtins[ "botisclientvisible" ] ) )
+	{
+		return self [[ level.bot_builtins[ "botisclientvisible" ] ]]( tar );
+	}
+	
+	return undefined;
+}
+
+/*
 	Bot action, does a bot action
 	<client> botaction(<action string (+ or - then action like frag or smoke)>)
 */
@@ -1118,6 +1131,14 @@ getConeDot( to, from, dir )
 	dirToTarget = vectornormalize( to - from );
 	forward = anglestoforward( dir );
 	return vectordot( dirToTarget, forward );
+}
+
+/*
+	Use the forward vector already computed for this scan.
+*/
+getConeDotForward( to, from, forward )
+{
+	return vectordot( vectornormalize( to - from ), forward );
 }
 
 /*
