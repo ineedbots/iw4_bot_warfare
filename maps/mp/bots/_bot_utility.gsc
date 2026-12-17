@@ -2504,7 +2504,7 @@ RemoveWaypointUsage( wp, team )
 		return;
 	}
 	
-	wpstr = wp + "";
+	wpstr = wp;
 	
 	if ( !isdefined( level.waypointusage[ team ][ wpstr ] ) )
 	{
@@ -2632,7 +2632,7 @@ AStarSearch( start, goal, team, greedy_path )
 	node.parent = undefined; // we are start, so we have no parent
 	
 	// push node onto queue
-	openset[ node.index + "" ] = node;
+	openset[ node.index ] = node;
 	open HeapInsert( node );
 	
 	// while the queue is not empty
@@ -2641,7 +2641,7 @@ AStarSearch( start, goal, team, greedy_path )
 		// pop bestnode from queue
 		bestNode = open.data[ 0 ];
 		open HeapRemove();
-		bestNodeStr = bestNode.index + "";
+		bestNodeStr = bestNode.index;
 		openset[ bestNodeStr ] = undefined;
 		wp = level.waypoints[ bestNode.index ];
 		
@@ -2652,7 +2652,7 @@ AStarSearch( start, goal, team, greedy_path )
 			
 			while ( isdefined( bestNode ) )
 			{
-				bestNodeStr = bestNode.index + "";
+				bestNodeStr = bestNode.index;
 				
 				if ( isdefined( team ) && isdefined( level.waypointusage ) )
 				{
@@ -2677,7 +2677,7 @@ AStarSearch( start, goal, team, greedy_path )
 		for ( i = wp.children.size - 1; i >= 0; i-- )
 		{
 			child = wp.children[ i ];
-			childStr = child + "";
+			childStr = child;
 			childWp = level.waypoints[ child ];
 			
 			penalty = 1;

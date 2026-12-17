@@ -1531,7 +1531,7 @@ target_loop( obj_info )
 			}
 			
 			ent = self.bot.script_target;
-			key = ent getentitynumber() + "";
+			key = ent getentitynumber();
 			entOrigin = ent.origin;
 			daDist = distancesquared( self.origin, entOrigin );
 			obj = self.bot.targets[ key ];
@@ -1583,7 +1583,7 @@ target_loop( obj_info )
 			{
 				if ( self.bot.targets.size )
 				{
-					key = player getentitynumber() + "";
+					key = player getentitynumber();
 					
 					if ( isdefined( self.bot.targets[ key ] ) )
 					{
@@ -1594,7 +1594,7 @@ target_loop( obj_info )
 				continue;
 			}
 			
-			key = player getentitynumber() + "";
+			key = player getentitynumber();
 			obj = self.bot.targets[ key ];
 			isObjDef = isdefined( obj );
 			daDist = 0;
@@ -1683,7 +1683,7 @@ target_loop( obj_info )
 		}
 	}
 	
-	if ( hasTarget && isdefined( bestTargets[ self.bot.target.entity getentitynumber() + "" ] ) )
+	if ( hasTarget && isdefined( bestTargets[ self.bot.target.entity getentitynumber() ] ) )
 	{
 		return;
 	}
